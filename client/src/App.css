@@ -59,7 +59,9 @@
   padding-bottom: 40px;
 }
 .content-area {
-  justify-content: flex-start;
+  /* justify-content: flex-start; */
+  justify-content: center;
+ 
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -71,6 +73,11 @@
 
 .content-area:has(.feed-column:nth-child(4))  {
    justify-content: flex-start;
+}
+
+.content-area.center,
+.content-area.center .content-area {
+  justify-content: center;
 }
 
 /* Custom thanh cuộn ngang mỏng & tinh tế chuẩn phong cách Threads */

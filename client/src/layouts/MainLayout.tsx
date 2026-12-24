@@ -47,6 +47,7 @@ const MainLayout = () => {
       />
 
       <main className="main-content">
+        {/* <div className={`${!profile ? "center" : ""} content-area`}> */}
         <div className="content-area">
           {/* Outlet là nơi render các page như Home, Profile */}
           <Outlet context={{ showToast, setIsModalOpen }} />
