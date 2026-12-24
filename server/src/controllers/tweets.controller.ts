@@ -26,13 +26,13 @@ export const deleteTweetController = async (req: Request, res: Response) => {
 
 export const getTweetController = async (req: Request, res: Response) => {
   const tweet_id = (req.params.tweetId || req.params.tweet_id) as string;
-  const { user_id } = req.decoded_authorization as TokenPayload;
+  const user_id = req.decoded_authorization?.user_id;
   const data = await tweetsService.getTweet(tweet_id, user_id as string);
   return ok(res, data, "Tweet fetched successfully");
 };
 
 export const getAllTweetController = async (req: Request, res: Response) => {
-  const { user_id } = req.decoded_authorization as TokenPayload;
+  const user_id = req.decoded_authorization?.user_id;
   const limit = Number(req.query.limit) || 10;
   const page = Number(req.query.page) || 1;
   const author_id = (req.query.authorId ?? req.query.author_id) as
@@ -56,7 +56,7 @@ export const getAllTweetController = async (req: Request, res: Response) => {
   const { tweets, total } = await tweetsService.getAllTweet(
     limit,
     page,
-    user_id,
+    user_id as string,
     author_id as string,
     following_only as string,
     liked_only as string,

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { AddColumnIcon, ChevronRightIcon, ChevronLeftIcon } from "./Icons";
 import { useAppStore, type ColumnType } from "@/stores/useAppStore";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface ColumnMenuProps {
   onToggleTwoColumns?: (enabled: boolean) => void;
@@ -32,6 +33,7 @@ const OTHER_FEEDS: MenuItemType[] = [
 ];
 
 export const ColumnMenu: React.FC<ColumnMenuProps> = ({ onSelectOption }) => {
+  const { profile } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [currentView, setCurrentView] = useState<"main" | "other_feeds">(
     "main",
@@ -111,38 +113,40 @@ export const ColumnMenu: React.FC<ColumnMenuProps> = ({ onSelectOption }) => {
       }}
     >
       {/* Nút biểu tượng thêm cột */}
-      <button
-        onClick={() => setIsOpen((prev) => !prev)}
-        style={{
-          width: "32px",
-          height: "32px",
-          borderRadius: "8px",
-          border: `1px solid ${isOpen ? "var(--text-secondary)" : "var(--border-color)"}`,
-          backgroundColor: "var(--bg-main)",
-          color: isOpen ? "var(--text-main)" : "var(--text-secondary)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          cursor: "pointer",
-          flexShrink: 0,
-          transition: "all 0.15s ease",
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.color = "var(--text-main)";
-          e.currentTarget.style.borderColor = "var(--text-secondary)";
-        }}
-        onMouseLeave={(e) => {
-          if (!isOpen) {
-            e.currentTarget.style.color = "var(--text-secondary)";
-            e.currentTarget.style.borderColor = "var(--border-color)";
-          }
-        }}
-        title="Tuỳ chọn cột"
-        aria-label="Tuỳ chọn cột"
-        aria-expanded={isOpen}
-      >
-        <AddColumnIcon size={16} />
-      </button>
+      {profile && (
+        <button
+          onClick={() => setIsOpen((prev) => !prev)}
+          style={{
+            width: "32px",
+            height: "32px",
+            borderRadius: "8px",
+            border: `1px solid ${isOpen ? "var(--text-secondary)" : "var(--border-color)"}`,
+            backgroundColor: "var(--bg-main)",
+            color: isOpen ? "var(--text-main)" : "var(--text-secondary)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            flexShrink: 0,
+            transition: "all 0.15s ease",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.color = "var(--text-main)";
+            e.currentTarget.style.borderColor = "var(--text-secondary)";
+          }}
+          onMouseLeave={(e) => {
+            if (!isOpen) {
+              e.currentTarget.style.color = "var(--text-secondary)";
+              e.currentTarget.style.borderColor = "var(--border-color)";
+            }
+          }}
+          title="Tuỳ chọn cột"
+          aria-label="Tuỳ chọn cột"
+          aria-expanded={isOpen}
+        >
+          <AddColumnIcon size={16} />
+        </button>
+      )}
 
       {/* Popup menu hiển thị như ảnh */}
       {isOpen && (

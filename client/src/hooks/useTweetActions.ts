@@ -86,10 +86,13 @@ export const useTweetActions = ({
   });
 
   const handleLikeToggle = (postId: string) => {
+    if (!profile) {
+      showToast("Vui lòng đăng nhập để thực hiện thao tác này!");
+      return;
+    }
     const targetPost = threads.find((p) => p.id === postId);
     if (!targetPost) return;
     const willLike = !targetPost.isLiked;
-
     // Cập nhật UI ngay lập tức (Optimistic Update)
     setThreads((prev) =>
       prev.map((p) => {
@@ -184,10 +187,13 @@ export const useTweetActions = ({
   });
 
   const handleRepostToggle = (postId: string) => {
+    if (!profile) {
+      showToast("Vui lòng đăng nhập để thực hiện thao tác này!");
+      return;
+    }
     const targetPost = threads.find((p) => p.id === postId);
     if (!targetPost) return;
     const willRepost = !targetPost.isReposted;
-
     setThreads((prev) =>
       prev.map((p) => {
         if (p.id === postId) {
@@ -210,10 +216,13 @@ export const useTweetActions = ({
   // 3. Quote
   // -------------------------------------------------------------
   const handleQuote = async (postId: string) => {
+    if (!profile) {
+      showToast("Vui lòng đăng nhập để thực hiện thao tác này!");
+      return;
+    }
     const targetPost = threads.find((p) => p.id === postId);
     if (!targetPost) return;
     const willQuote = !targetPost.isQuote;
-
     setThreads((prev) =>
       prev.map((p) => {
         if (p.id === postId) {
@@ -385,6 +394,10 @@ export const useTweetActions = ({
   });
 
   const handleReplyAdded = async (postId: string, text: string) => {
+    if (!profile) {
+      showToast("Vui lòng đăng nhập để thực hiện thao tác này!");
+      return;
+    }
     return replyMutation.mutateAsync({ postId, text });
   };
 
@@ -409,6 +422,10 @@ export const useTweetActions = ({
   });
 
   const handleDeletePost = (id: string) => {
+    if (!profile) {
+      showToast("Vui lòng đăng nhập để thực hiện thao tác này!");
+      return;
+    }
     setThreads((prev) => prev.filter((p) => p.id !== id));
     deleteMutation.mutate(id);
   };
@@ -450,6 +467,10 @@ export const useTweetActions = ({
   });
 
   const handleBookmark = (post: ThreadPost) => {
+    if (!profile) {
+      showToast("Vui lòng đăng nhập để thực hiện thao tác này!");
+      return;
+    }
     const willBookmark = !post.isBookmarked;
     setThreads((prev) =>
       prev.map((p) => {
@@ -468,6 +489,10 @@ export const useTweetActions = ({
 
   // Share link
   const handleShare = (post: ThreadPost) => {
+    if (!profile) {
+      showToast("Vui lòng đăng nhập để thực hiện thao tác này!");
+      return;
+    }
     const shareUrl = `https://spool.app/@${post.author.username}/post/${post.id}`;
     if (navigator?.clipboard?.writeText) {
       navigator.clipboard.writeText(shareUrl).catch(() => {});
@@ -511,7 +536,10 @@ export const useTweetActions = ({
     },
   });
   const handleArchived = (post: ThreadPost) => {
-    console.log("handleArchived");
+    if (!profile) {
+      showToast("Vui lòng đăng nhập để thực hiện thao tác này!");
+      return;
+    }
     const willArchived = !post.isArchived;
     setThreads((prev) => prev.filter((p) => p.id !== post.id));
 

@@ -56,6 +56,10 @@ http.interceptors.response.use(
     if (error.response?.status !== 401 || original._retry) {
       return Promise.reject(error);
     }
+    // khách chưa đăng nhập (không có refresh_token) thì không redirect /login
+    if (!tokenStore.getRefresh()) {
+      return Promise.reject(error);
+    }
 
     // Nếu chính endpoint refresh-token bị 401 → đăng xuất
     if (original.url?.includes(ENDPOINTS.REFRESH_TOKEN)) {

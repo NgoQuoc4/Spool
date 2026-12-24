@@ -423,21 +423,33 @@ class UsersService {
   }
 
   private async getOAuthGoogleAccessToken(code: string) {
+    const rawRedirectUri = process.env.GOOGLE_REDIRECT_URIS || "";
+    // Tự động chuẩn hoá xoá các dấu gạch chéo kép bị thừa (vd: .com//user -> .com/user)
+    const redirect_uri = rawRedirectUri.replace(/([^:]\/)\/+/g, "$1");
+
     const body = {
       code,
       grant_type: "authorization_code",
       client_id: process.env.GOOGLE_CLIENT_ID,
       client_secret: process.env.GOOGLE_CLIENT_SECRET,
-      redirect_uri: process.env.GOOGLE_REDIRECT_URIS,
+      redirect_uri,
     };
-    const { data } = await axios.post(
-      "https://oauth2.googleapis.com/token",
-      body,
-      {
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      },
-    );
-    return data;
+    try {
+      const { data } = await axios.post(
+        "https://oauth2.googleapis.com/token",
+        body,
+        {
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        },
+      );
+      return data;
+    } catch (error: any) {
+      console.error(
+        "❌ Google OAuth Token Exchange Error:",
+        error.response?.data || error.message,
+      );
+      throw error;
+    }
   }
 
   private async getGoogleUserProfile(access_token: string) {

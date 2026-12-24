@@ -79,7 +79,7 @@ class TweetsService {
       include: tweetInclude(user_id),
     });
     if (!tweet) return null;
-
+    if (!user_id && tweet.audience !== TweetAudience.everyone) return null;
     // Increment view
     await prisma.tweet.update({
       where: { id: tweet_id },
@@ -94,7 +94,7 @@ class TweetsService {
   async getAllTweet(
     limit: number,
     page: number,
-    currentUserId: string,
+    currentUserId?: string,
     author_id?: string,
     following_only?: string,
     liked_only?: string,
@@ -103,6 +103,10 @@ class TweetsService {
     archived_only?: string,
   ) {
     let where: Prisma.TweetWhereInput = {};
+    if (!currentUserId) {
+      where.audience = TweetAudience.everyone;
+      where.is_ghost = false;
+    }
 
     // 1. Logic ẩn/hiện Ghost Tweets
     if (ghost_only) {
@@ -126,7 +130,8 @@ class TweetsService {
     }
 
     // 5. Lọc chỉ lấy bài đã lưu trữ
-    if (archived_only) {
+
+    if (archived_only && currentUserId) {
       where.is_archived = true;
       where.user_id = currentUserId;
     } else {

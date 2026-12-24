@@ -16,7 +16,10 @@ import {
 } from "~/middlewares/likes.middlewares";
 import { isAdminValidator } from "~/middlewares/role.midlewares";
 import { createTweetValidator } from "~/middlewares/tweets.middlewares";
-import { accessTokenValidator } from "~/middlewares/users.middlewares";
+import {
+  accessTokenValidator,
+  optionalAccessTokenValidator,
+} from "~/middlewares/users.middlewares";
 import { wrapAsync } from "~/utils/handles";
 
 const tweetsRouter = Router();
@@ -100,7 +103,7 @@ tweetsRouter.patch(
  */
 tweetsRouter.get(
   "/:tweet_id",
-  accessTokenValidator,
+  optionalAccessTokenValidator,
   tweetValidator,
   wrapAsync(getTweetController),
 );
@@ -115,7 +118,7 @@ tweetsRouter.get(
  */
 tweetsRouter.get(
   "",
-  accessTokenValidator,
+  optionalAccessTokenValidator,
   tweetsValidator,
   wrapAsync(getAllTweetController),
 );
@@ -130,7 +133,7 @@ tweetsRouter.get(
  */
 tweetsRouter.get(
   "/:tweet_id/children",
-  accessTokenValidator,
+  optionalAccessTokenValidator,
   tweetValidator,
   wrapAsync(getTweetChildrenController),
 );

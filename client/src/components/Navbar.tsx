@@ -19,6 +19,7 @@ import {
 } from "./Icons";
 import type { Author } from "../types";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAppStore } from "@/stores/useAppStore";
 
 interface NavbarProps {
   activeTab: string;
@@ -41,6 +42,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { profile } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { isAuthenticated, logout } = useAuth();
+  const { showToast } = useAppStore();
+
   const navigate = useNavigate();
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -390,7 +393,15 @@ export const Navbar: React.FC<NavbarProps> = ({
           </NavLink>
 
           <button
-            onClick={openCreateModal}
+            onClick={() => {
+              {
+                if (!profile) {
+                  showToast("Vui lòng đăng nhập để thực hiện thao tác này!");
+                  return;
+                }
+                openCreateModal;
+              }
+            }}
             style={navItemStyle("create")}
             onMouseEnter={(e) =>
               (e.currentTarget.style.backgroundColor = "var(--bg-pill)")

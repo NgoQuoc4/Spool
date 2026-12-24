@@ -13,8 +13,10 @@ import { useTweetActions } from "@/hooks/useTweetActions";
 import PostBar from "@/components/PostBar";
 import useProfile from "@/hooks/useProfile";
 import { ThreadListSkeleton, ThreadCardSkeleton } from "@/components/Skeleton";
+import { useAuth } from "@/contexts/AuthContext";
 
 const HomePage = () => {
+  const { isAuthenticated } = useAuth();
   const { currentUser } = useProfile();
   const { columns } = useAppStore();
   const [threads, setThreads] = useState<ThreadPost[]>([]);
@@ -56,7 +58,7 @@ const HomePage = () => {
         <TopBar type="home" />
         <section className="feed-section">
           {/* Quick Add Post */}
-          <PostBar />
+          {isAuthenticated && <PostBar />}
           {/* Feeds view */}
           <div className="feed-scrollable">
             {isLoading ? (
