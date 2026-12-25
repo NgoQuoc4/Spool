@@ -5,15 +5,17 @@ import { useAppStore } from "@/stores/useAppStore";
 import { usersApi } from "@/apis/users.api";
 import { VerifiedBadge } from "./Icons";
 import useFollowMutation from "@/hooks/useFollowMutation";
+import { useAuth } from "@/contexts/AuthContext";
 
 const DEFAULT_AVATAR =
   "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop";
 
 const ListFollowModal = () => {
   const navigate = useNavigate();
+  const { showToast } = useAppStore();
   const followMutation = useFollowMutation();
   const { listFollowModal, closeListFollowModal } = useAppStore();
-
+  const { profile } = useAuth();
   const [activeTab, setActiveTab] = useState<"followers" | "following">(
     "followers",
   );
@@ -43,6 +45,10 @@ const ListFollowModal = () => {
   const userList: any[] = data?.data?.data || [];
 
   const handleToggleFollow = async (user: any) => {
+    if (!profile) {
+      showToast("Vui lòng đăng nhập để thực hiện thao tác này!");
+      return null;
+    }
     const targetId = user.id || user.followedUserId || user.followerUserId;
     if (!targetId) return;
 

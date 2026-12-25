@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, Link } from "react-router-dom";
 import { notifications } from "@/apis/notifications.api";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   CommentIcon,
   HeartIcon,
@@ -50,6 +51,7 @@ const TABS: { key: ActivityTab; label: string }[] = [
 ];
 
 const ActivityPage = () => {
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<ActivityTab>("all");
@@ -57,6 +59,7 @@ const ActivityPage = () => {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["notifications"],
     queryFn: () => notifications.getNotifications(),
+    enabled: isAuthenticated,
     refetchOnWindowFocus: false,
   });
 

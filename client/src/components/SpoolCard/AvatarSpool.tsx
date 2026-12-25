@@ -7,6 +7,7 @@ import { PlusIcon } from "../Icons";
 const AvatarSpool = ({ post }: { post: ThreadPost }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { profile } = useAuth();
   const { addColumn, showToast, openFollowModal, setFollowTarget } =
     useAppStore();
   const { profile: currentUser } = useAuth();
@@ -44,6 +45,10 @@ const AvatarSpool = ({ post }: { post: ThreadPost }) => {
   };
 
   const handleFollowTarget = (e: React.MouseEvent) => {
+    if (!profile) {
+      showToast("Vui lòng đăng nhập để thực hiện thao tác này!");
+      return null;
+    }
     e.stopPropagation();
     setFollowTarget(post.author);
     openFollowModal();

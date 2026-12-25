@@ -44,6 +44,19 @@ enum EncodeStatus {
   failed
 }
 
+model Report {
+  id             String   @id @default(cuid())
+  user_id        String?
+  category       String
+  title          String
+  description    String
+  screenshot_url String?
+  status         String   @default("pending")
+  created_at     DateTime @default(now())
+
+  user User? @relation(fields: [user_id], references: [id], onDelete: SetNull)
+}
+
 model User {
   id                    String           @id @default(cuid())
   role                  UserRole         @default(User)
@@ -75,6 +88,7 @@ model User {
   botSettings            BotSetting?
   sent_notifications     Notification[] @relation("SentNotifications")
   received_notifications Notification[] @relation("ReceivedNotifications")
+  reports                Report[]
 }
 
 model RefreshToken {

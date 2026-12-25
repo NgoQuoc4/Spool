@@ -9,7 +9,7 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       refetchOnWindowFocus: false, // Tránh gọi lại API liên tục khi chuyển tab
-      retry: 3, // Thử lại 3 lần nếu lỗi
+      retry: false, // Tránh spam retry gây 429 khi API lỗi
     },
   },
 });

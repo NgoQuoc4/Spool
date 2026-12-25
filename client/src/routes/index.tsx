@@ -35,6 +35,7 @@ export const router = createBrowserRouter([
       { path: PATH.TWEET_DETAIL, element: <TweetDetailPage /> },
       { path: PATH.SEARCH, element: <SearchPage /> },
       { path: PATH.REPORT, element: <ReportPage /> },
+      { path: PATH.PROFILE_USER, element: <ProfilePage /> },
       { path: PATH.NOTFOUND, element: <NotFoundPage /> },
       { path: "/404", element: <NotFoundPage /> },
       {
@@ -42,7 +43,6 @@ export const router = createBrowserRouter([
         children: [
           {
             children: [
-              { path: PATH.PROFILE_USER, element: <ProfilePage /> },
               { path: PATH.LIKE, element: <LikePage /> },
               { path: PATH.FOLLOW, element: <FollowPage /> },
               { path: PATH.GHOST, element: <GhostPage /> },

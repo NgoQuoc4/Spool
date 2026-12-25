@@ -19,6 +19,7 @@ import { ThreadListSkeleton, UserListSkeleton } from "@/components/Skeleton";
 import useProfile from "@/hooks/useProfile";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import useFollowMutation from "@/hooks/useFollowMutation";
+import { useAppStore } from "@/stores/useAppStore";
 
 type SearchTab = "top" | "recent" | "profiles";
 
@@ -30,6 +31,7 @@ const TABS: { key: SearchTab; label: string }[] = [
 
 const SearchPage = () => {
   const followMutation = useFollowMutation();
+  const { showToast } = useAppStore();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get("q") || searchParams.get("query") || "";
@@ -42,6 +44,11 @@ const SearchPage = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [threads, setThreads] = useState<ThreadPost[]>([]);
 
+  const [beforeDate, setBefore] = useState(
+    searchParams.get("before_date") || "",
+  );
+  const [afterDate, setAfter] = useState(searchParams.get("after_date") || "");
+
   const [followingMap, setFollowingMap] = useState<Record<string, boolean>>({});
 
   const debouncedSearch = useDebounce(searchQuery.trim(), 400);
@@ -49,11 +56,46 @@ const SearchPage = () => {
   const { currentUser } = useProfile();
   const navigate = useNavigate();
 
+  const syncUrlParams = (
+    overrides: Partial<{
+      q: string;
+      tab: SearchTab;
+      before_date: string;
+      after_date: string;
+    }>,
+    replace = false,
+  ) => {
+    const next = {
+      q: overrides.q ?? searchQuery.trim(),
+      tab: overrides.tab ?? activeTab,
+      before_date: overrides.before_date ?? beforeDate,
+      after_date: overrides.after_date ?? afterDate,
+    };
+    const params: Record<string, string> = {};
+    if (next.q) params.q = next.q;
+    if (next.tab !== "top") params.tab = next.tab;
+    if (next.before_date) params.before_date = next.before_date;
+    if (next.after_date) params.after_date = next.after_date;
+    setSearchParams(params, { replace });
+  };
+
+  const setBeforeDate = (date: string) => {
+    setBefore(date);
+    syncUrlParams({ before_date: date });
+  };
+
+  const setAfterDate = (date: string) => {
+    setAfter(date);
+    syncUrlParams({ after_date: date });
+  };
+
   // 1. Đồng bộ URL searchParams vào state (khi mở trang, back/forward)
   useEffect(() => {
     const q = searchParams.get("q") || searchParams.get("query") || "";
-    setSearchQuery(q);
     const tab = searchParams.get("tab") as SearchTab;
+    setSearchQuery(q);
+    setBefore(searchParams.get("before_date") || "");
+    setAfter(searchParams.get("after_date") || "");
     if (tab && ["top", "recent", "profiles"].includes(tab)) {
       setActiveTab(tab);
     }
@@ -63,28 +105,19 @@ const SearchPage = () => {
   useEffect(() => {
     const currentQ = searchParams.get("q") || searchParams.get("query") || "";
     if (debouncedSearch !== currentQ) {
-      const params: Record<string, string> = {};
-      if (debouncedSearch) params.q = debouncedSearch;
-      if (activeTab !== "top") params.tab = activeTab;
-      setSearchParams(params, { replace: true });
+      syncUrlParams({ q: debouncedSearch }, true);
     }
   }, [debouncedSearch]);
 
   const handleTabChange = (tab: SearchTab) => {
     setActiveTab(tab);
-    const params: Record<string, string> = {};
-    const q = searchQuery.trim();
-    if (q) params.q = q;
-    if (tab !== "top") params.tab = tab;
-    setSearchParams(params, { replace: true });
+    syncUrlParams({ tab }, true);
   };
 
   const handleSelectHashtag = (e: React.MouseEvent, tagName: string) => {
     e.preventDefault();
     setSearchQuery(tagName);
-    const params: Record<string, string> = { q: tagName };
-    if (activeTab !== "top") params.tab = activeTab;
-    setSearchParams(params);
+    syncUrlParams({ q: tagName });
   };
 
   // Click outside to close popup
@@ -104,11 +137,13 @@ const SearchPage = () => {
   }, [isOpen]);
 
   const { data: searchResults, isLoading } = useQuery({
-    queryKey: ["search", debouncedSearch, activeTab],
+    queryKey: ["search", debouncedSearch, activeTab, beforeDate, afterDate],
     queryFn: () =>
       searchApi.searchUsers({
         query: debouncedSearch,
         tab: activeTab,
+        before_date: beforeDate || undefined,
+        after_date: afterDate || undefined,
       }),
     enabled: debouncedSearch.length > 0,
   });
@@ -121,6 +156,11 @@ const SearchPage = () => {
   const handleFollow = (e: React.MouseEvent, profile: any) => {
     e.preventDefault();
     e.stopPropagation();
+
+    if (!currentUser.id) {
+      showToast("Vui lòng đăng nhập để thực hiện thao tác này!");
+      return;
+    }
 
     const targetId = profile?.id || profile?._id;
     if (!targetId) return;
@@ -233,15 +273,71 @@ const SearchPage = () => {
                   </button>
 
                   {isOpen && (
-                    <div className="filter-dropdown-menu">
-                      <button className="filter-dropdown-item">
-                        <span>Trước ngày</span>
-                        <CalendarBeforeIcon size={18} />
-                      </button>
-                      <button className="filter-dropdown-item">
-                        <span>Sau ngày</span>
-                        <CalendarAfterIcon size={18} />
-                      </button>
+                    <div
+                      className="filter-dropdown-menu"
+                      style={{ padding: "8px 12px" }}
+                    >
+                      <label
+                        className="filter-dropdown-item"
+                        style={{
+                          flexDirection: "column",
+                          alignItems: "flex-start",
+                          gap: "4px",
+                        }}
+                      >
+                        <span
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "6px",
+                          }}
+                        >
+                          <CalendarBeforeIcon size={16} /> Trước ngày
+                        </span>
+                        <input
+                          type="date"
+                          value={beforeDate}
+                          onChange={(e) => setBeforeDate(e.target.value)}
+                        />
+                      </label>
+
+                      <label
+                        className="filter-dropdown-item"
+                        style={{
+                          flexDirection: "column",
+                          alignItems: "flex-start",
+                          gap: "4px",
+                        }}
+                      >
+                        <span
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "6px",
+                          }}
+                        >
+                          <CalendarAfterIcon size={16} /> Sau ngày
+                        </span>
+                        <input
+                          type="date"
+                          value={afterDate}
+                          onChange={(e) => setAfterDate(e.target.value)}
+                        />
+                      </label>
+
+                      {(beforeDate || afterDate) && (
+                        <button
+                          type="button"
+                          className="filter-dropdown-item"
+                          onClick={() => {
+                            setBeforeDate("");
+                            setAfterDate("");
+                          }}
+                          style={{ color: "#ef4444", justifyContent: "center" }}
+                        >
+                          Xoá bộ lọc ngày
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>

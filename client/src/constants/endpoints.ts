@@ -43,7 +43,9 @@ export const ENDPOINTS = {
   UPLOAD_VIDEO_HLS: "/medias/upload-video-hls",
   // Search
   SEARCH: "/search",
-  SEARCH_HASTAG: "/search/hastag",
+  SEARCH_HASTAG: "/search/hastag  ",
+  // Reports
+  REPORTS: "/reports",
 
   // bot
   BOTS: "/bots",

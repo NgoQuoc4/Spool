@@ -15,6 +15,7 @@ import {
   ThreadCardSkeleton,
 } from "@/components/Skeleton";
 import useFollowMutation from "@/hooks/useFollowMutation";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface ProfilePageProps {
   username?: string;
@@ -26,6 +27,8 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
   columnId,
 }) => {
   const navigate = useNavigate();
+  const { profile: Usercurrent } = useAuth();
+  const { showToast } = useAppStore();
   const { username: routeUsername } = useParams<{ username: string }>();
   const followMutation = useFollowMutation();
   const { setIsModalOpen, openEditProfileModal, openListFollowModal } =
@@ -34,9 +37,11 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
     user: profile,
     currentUser,
     isMyProfile,
+    isGuestProfile,
     isLoading: isProfileLoading,
     isError: isProfileError,
   } = useProfile(propUsername);
+
   const [threads, setThreads] = useState<ThreadPost[]>([]);
   const [localIsFollowing, setLocalIsFollowing] = useState<boolean | undefined>(
     undefined,
@@ -46,6 +51,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
   >(undefined);
 
   // Bắt buộc URL profile phải có tiền tố @ (VD: /@username). Nếu người dùng gõ /abc (không có @) -> 404
+
   if (!propUsername && routeUsername && !routeUsername.startsWith("@")) {
     return <Navigate to="/404" replace />;
   }
@@ -72,6 +78,10 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
     setThreads((prev) => formatTweets(data, prev));
   }, [data]);
   const handleFollow = async (type: "follow" | "unfollow") => {
+    if (!Usercurrent) {
+      showToast("Vui lòng đăng nhập để thực hiện thao tác này!");
+      return null;
+    }
     if (!profile?._id) return;
     const willFollow = type === "follow";
     // 1. Cập nhật UI ngay lập tức (Optimistic Update)
@@ -210,6 +220,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                     style={{
                       fontSize: "13px",
                       color: "var(--text-secondary)",
+                      cursor: "pointer",
                     }}
                   >
                     {localFollowersCount ?? profile?.followersCount ?? 0}{" "}
@@ -220,13 +231,57 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                     style={{
                       fontSize: "13px",
                       color: "var(--text-secondary)",
+                      cursor: "pointer",
                     }}
                   >
                     {profile?.followingCount ?? 0} following
                   </span>
                 </div>
 
-                {isMyProfile ? (
+                {isGuestProfile ? (
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "12px",
+                      marginTop: "12px",
+                      width: "100%",
+                    }}
+                  >
+                    <button
+                      onClick={() => navigate("/login")}
+                      style={{
+                        backgroundColor: "var(--text-main)",
+                        color: "var(--bg-main, #fff)",
+                        padding: "6px 18px",
+                        borderRadius: "10px",
+                        fontWeight: "600",
+                        fontSize: "13px",
+                        border: "1px solid var(--border-color)",
+                        width: "50%",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Đăng nhập
+                    </button>
+                    <button
+                      onClick={() => navigate("/register")}
+                      style={{
+                        backgroundColor: "var(--bg-pill)",
+                        color: "var(--text-main)",
+                        padding: "6px 18px",
+                        borderRadius: "10px",
+                        fontWeight: "600",
+                        fontSize: "13px",
+                        border: "1px solid var(--border-color)",
+                        width: "50%",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Đăng ký
+                    </button>
+                  </div>
+                ) : isMyProfile ? (
                   <div
                     style={{
                       display: "flex",
@@ -304,6 +359,12 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                     </button>
                     <button
                       onClick={() => {
+                        if (!Usercurrent) {
+                          showToast(
+                            "Vui lòng đăng nhập để thực hiện thao tác này!",
+                          );
+                          return;
+                        }
                         if (profile?._id) {
                           // Truyền thêm name, username để MessagesPage không phải gọi thêm API
                           const params = new URLSearchParams({

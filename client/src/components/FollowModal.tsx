@@ -41,6 +41,10 @@ const FollowModal = () => {
   };
 
   const handleFollow = (type: "follow" | "unfollow") => {
+    if (!profile) {
+      showToast("Vui lòng đăng nhập để thực hiện thao tác này!");
+      return null;
+    }
     if (!profile?.id || isSubmitting) return;
     const following = type === "follow";
 

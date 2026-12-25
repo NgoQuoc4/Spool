@@ -26,6 +26,7 @@ import ghostCleanerService from "./services/ghostCleaner.service";
 import notificationsRouter from "./routers/notifications.router";
 import { healthRouter } from "./routers/health.router";
 import { initSocket } from "./sockets";
+import reportRouter from "./routers/reports.router";
 prisma
   .$connect()
   .then(() => console.log("Connected to PostgreSQL via Prisma ✅"))
@@ -38,9 +39,12 @@ const router = express.Router();
 const PORT = process.env.PORT || 4000;
 const httpServer = createServer(app);
 
-const allowedOrigins = [process.env.CLIENT_URL, "http://localhost:3000"].filter(
-  Boolean,
-) as string[];
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  "https://spool-olive.vercel.app",
+  "http://localhost:5173",
+  "http://localhost:3000",
+].filter(Boolean) as string[];
 
 // khởi tạo socket
 export const io = initSocket(httpServer);
@@ -57,7 +61,12 @@ for (const dir of [
 }
 
 // Middlewares
-app.use(cors());
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  }),
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 // Routes
@@ -74,7 +83,7 @@ app.use("/search", searchsRouter);
 app.use("/bots", botsRouter);
 app.use("/notifications", notificationsRouter);
 app.use("/health", healthRouter);
-
+app.use("/reports", reportRouter);
 // để public file trên mạng
 // Cách 1
 // app.use("/static/images", express.static(IMAGE_DIR));

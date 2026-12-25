@@ -6,6 +6,7 @@ import {
   followUserValidator,
   forgotPasswordValidator,
   loginValidator,
+  optionalAccessTokenValidator,
   refreshTokenValidator,
   resendVerifyEmailValidator,
   resetPasswordValidator,
@@ -300,7 +301,7 @@ userRouter.get(
 
 userRouter.get(
   "/:userid/following",
-  accessTokenValidator,
+  optionalAccessTokenValidator,
   wrapAsync(getFollowingController),
 );
 
@@ -314,7 +315,7 @@ userRouter.get(
 
 userRouter.get(
   "/:userid/followers",
-  accessTokenValidator,
+  optionalAccessTokenValidator,
   wrapAsync(getFollowersController),
 );
 

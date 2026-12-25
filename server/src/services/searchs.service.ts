@@ -1,5 +1,5 @@
 import prisma from "./prisma.service";
-import { Prisma } from "@prisma/client";
+import { Prisma, TweetAudience } from "@prisma/client";
 import { formatTweet, tweetInclude } from "./tweets.service";
 
 class SearchService {
@@ -7,10 +7,14 @@ class SearchService {
     query,
     tab = "top",
     userId,
+    beforeDate,
+    afterDate,
   }: {
     query: string;
     tab?: "top" | "recent" | "profiles";
     userId?: string;
+    beforeDate?: string;
+    afterDate?: string;
   }) {
     if (tab === "profiles") {
       const users = await prisma.user.findMany({
@@ -68,7 +72,31 @@ class SearchService {
     }
 
     const cleanQuery = query.replace(/^#/, "");
+
+    const createdAtFilter: Prisma.DateTimeFilter = {};
+
+    if (afterDate) {
+      const start = new Date(afterDate);
+      if (!Number.isNaN(start.getTime())) {
+        start.setHours(0, 0, 0, 0);
+        createdAtFilter.gte = start;
+      }
+    }
+
+    if (beforeDate) {
+      const end = new Date(beforeDate);
+      if (!Number.isNaN(end.getTime())) {
+        end.setHours(23, 59, 59, 999);
+        createdAtFilter.lte = end;
+      }
+    }
+
     const where: Prisma.TweetWhereInput = {
+      is_archived: false,
+      ...(!userId ? { audience: TweetAudience.everyone } : {}),
+      ...(Object.keys(createdAtFilter).length > 0
+        ? { created_at: createdAtFilter }
+        : {}),
       OR: [
         { content: { contains: query, mode: "insensitive" } },
         {

@@ -485,7 +485,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </NavLink>
 
           <NavLink
-            to={`/@${profile?.username}`}
+            to={`${profile ? `/@${profile.username}` : "@guest"}`}
             onClick={() => {
               setActiveTab("profile");
             }}

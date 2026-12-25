@@ -4,15 +4,18 @@ import { useQuery } from "@tanstack/react-query";
 import { usersApi } from "@/apis/users.api";
 import { Skeleton } from "@/components/Skeleton";
 import { InfoIcon } from "@/components/Icons";
+import { useAuth } from "@/contexts/AuthContext";
 
 type InsightTab = "views" | "viewers" | "net_followers" | "interactions";
 
 const InsightsPage = () => {
+  const { isAuthenticated } = useAuth();
   const [selectedTab, setSelectedTab] = useState<InsightTab>("viewers");
 
   const { data, isLoading } = useQuery({
     queryKey: ["insights"],
     queryFn: () => usersApi.getInsights(),
+    enabled: isAuthenticated,
   });
 
   const insights = (data?.data as any)?.data || data?.data;
