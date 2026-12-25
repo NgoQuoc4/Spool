@@ -46,7 +46,7 @@ const ReportPage = () => {
     },
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !description.trim()) {
       showToast("Vui lòng nhập đầy đủ tiêu đề và mô tả.");
